@@ -99,6 +99,7 @@ uses
   SynHighlighterXML in '..\Source\Highlighters\SynHighlighterXML.pas',
   SynHighlighterYAML in '..\Source\Highlighters\SynHighlighterYAML.pas',
   TestAsmX86_64 in 'TestAsmX86_64.pas',
+  TestMarkdownFence in 'TestMarkdownFence.pas',
   TestEditorColours in 'TestEditorColours.pas',
   TestHighlighterContract in 'TestHighlighterContract.pas',
   TestTextBuffer in 'TestTextBuffer.pas',
