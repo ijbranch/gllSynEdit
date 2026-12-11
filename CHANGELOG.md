@@ -80,6 +80,7 @@ visible.
   `Packages/11AndAbove/Delphi/SynEditDR.dproj`, `Source/Highlighters/SynHighlighterWebStencils.pas`
 
 ### Changed
+- (2026-12-12) **Upstream reviewed: branch `FMX` to `7e606d8` (from `632efea`); `master` unchanged at `d3e5ea3`** — `CHANGELOG.md`.  `728dc6d` ( `TextHint` property ), `14d1430` ( more components registered ) and `7e606d8` ( a shortcut removed ) touch only `Source/FMX`:  FMX is out of the estate's scope, not taken.
 - (2026-12-10) **Range and overflow checks on in Release** (1.0.3) — `SynEditDR.dproj`.  Release builds now raise `ERangeError` / `EIntOverflow` where an out-of-range index or an integer overflow used to give a silently wrong value; code that relies on wrap-round keeps its own local `{$R-}` / `{$Q-}`.  **Why:** Ian, 2026-12-10: fail fast on our own bugs, applied to the forks our applications link ( `delphi-build.md`, Range and overflow checks in Release ).
 - (2026-12-09) **Upstream reviewed: `master` to `d3e5ea3` (from `12f9177`) and branch `FMX` to `632efea` (from `7a08895`)** — `CHANGELOG.md`.  `master`'s one new commit, `2c08ba3` (PR #375, Markdown closing fence), is TAKEN (see Fixed).  `FMX`'s `632efea` adds key and mouse events to the FMX editor and `02217b5` merges `master`: FMX only, out of scope, not taken.
 - (2026-12-07) **Upstream issue recorded by number: TurboPack/SynEdit #360, open** — `CHANGELOG.md`.  "Some
