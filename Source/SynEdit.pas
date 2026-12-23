@@ -4083,11 +4083,12 @@ begin
   FOrigFontSize := OldFontSize;
   FOrigGutterFontSize := OldGutterFontSize;
 
-  // Letter widths can change while the wrap width stays the same, which DisplayChanged does not notice
+  // Letter widths can change while the wrap width stays the same, which DisplayChanged does not notice.
+  // The scroll bars and the caret then need the new row count.
   if WordWrap then
   begin
     fWordWrapPlugin.Reset;
-    Invalidate;
+    SizeOrFontChanged(True);
   end;
 end;
 

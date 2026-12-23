@@ -61,7 +61,7 @@ type
     [Test] procedure ChangeWhileZoomed_KeepsTheOriginalSize;
     /// <summary>
     ///   Proves the quality change measures wrapped lines again: they break where they do in an
-    ///   editor that had the quality before it wrapped.
+    ///   editor that had the quality before it wrapped, and the scroll bar has the new row count.
     /// </summary>
     [Test] procedure ChangeWhileWrapped_WrapsAgain;
     /// <summary>
@@ -309,6 +309,17 @@ var
   Form: TForm;
   Changed, Fresh: TSynEdit;
 
+  function ScrollMax(AEditor: TSynEdit): Integer;
+  var
+    Info: TScrollInfo;
+  begin
+    Info := Default(TScrollInfo);
+    Info.cbSize := SizeOf(Info);
+    Info.fMask := SIF_RANGE;
+    Assert.IsTrue(GetScrollInfo(AEditor.Handle, SB_VERT, Info), 'GetScrollInfo');
+    Result := Info.nMax;
+  end;
+
   function NewEditor(const AFont: string; ASize: Integer): TSynEdit;
   begin
     Result := TSynEdit.Create(Form);
@@ -316,6 +327,7 @@ var
     PrepareEditor(Result, True);
     Result.Font.Name := AFont;
     Result.Font.Size := ASize;
+    Result.ScrollBars := ssVertical;
     Result.Lines.Text := StringOfChar('m', 2000);
     Result.HandleNeeded;
   end;
@@ -333,6 +345,8 @@ begin
         Fresh.FontQuality := fqAntialiased;
         Fresh.WordWrap := True;
         Assert.AreEqual(Fresh.DisplayRowCount, Changed.DisplayRowCount, Format('rows, %s %d', [FontName, Size]));
+        Assert.IsTrue(ScrollMax(Fresh) > 1, 'the scroll bar has a range');
+        Assert.AreEqual(ScrollMax(Fresh), ScrollMax(Changed), Format('scroll range, %s %d', [FontName, Size]));
       finally
         Form.Free;
       end;
