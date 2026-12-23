@@ -27,6 +27,14 @@ uses
 type
   [TestFixture]
   THighlighterContractTests = class
+  strict private
+    FChangeCount: Integer;
+    /// <summary>
+    ///   Counts the change notifications a highlighter sends; stands in for the
+    ///   editor, which repaints on the same event.
+    /// </summary>
+    /// <param name="Sender">The attribute that changed.</param>
+    procedure CountChange(Sender: TObject);
   public
     /// <summary>
     ///   Constructing every registered highlighter must not corrupt memory.
@@ -57,6 +65,22 @@ type
     /// </summary>
     [Test]
     procedure SampleSourceScansIdenticallyFromARestoredRange;
+    /// <summary>
+    ///   Changing any attribute of any highlighter must reach the hooked change
+    ///   event, which is what makes the editor repaint. A constructor that never
+    ///   calls SetAttributesOnChange leaves the new colour unseen until
+    ///   something else repaints the editor.
+    /// </summary>
+    [Test]
+    procedure AttributeChangeIsNotified;
+    /// <summary>
+    ///   A freshly constructed highlighter must have nothing to store. When the
+    ///   constructor's colours are not recorded as the defaults, every form
+    ///   stores them, and a colour set back to the unrecorded default (black)
+    ///   is not stored and is lost on load.
+    /// </summary>
+    [Test]
+    procedure FreshAttributesAreNotStored;
   end;
 
 implementation
@@ -64,6 +88,7 @@ implementation
 uses
   System.SysUtils,
   System.Classes,
+  System.TypInfo,
   SynEditHighlighter,
   SynEditTypes,
   SynFunc;
@@ -235,6 +260,78 @@ begin
   finally
     Lines.Free;
   end;
+end;
+
+procedure THighlighterContractTests.CountChange(Sender: TObject);
+begin
+  Inc(FChangeCount);
+end;
+
+procedure THighlighterContractTests.AttributeChangeIsNotified;
+var
+  HLClass: TSynCustomHighlighterClass;
+  HL: TSynCustomHighlighter;
+  I: Integer;
+  Checked: Integer;
+  Silent: string;
+begin
+  Checked := 0;
+  Silent := '';
+  for HLClass in GetPlaceableHighlighters do
+  begin
+    HL := HLClass.Create(nil);
+    try
+      HL.HookAttrChangeEvent(CountChange);
+      try
+        for I := 0 to HL.AttrCount - 1 do
+        begin
+          FChangeCount := 0;
+          HL.Attribute[I].Foreground := HL.Attribute[I].Foreground xor 1;
+          Inc(Checked);
+          if FChangeCount <> 1 then
+            Silent := Silent + Format(' %s.%s (%d)', [HLClass.ClassName, HL.Attribute[I].Name, FChangeCount]);
+        end;
+      finally
+        HL.UnhookAttrChangeEvent(CountChange);
+      end;
+    finally
+      HL.Free;
+    end;
+  end;
+  Assert.IsTrue(Checked > 0, 'No attribute was checked');
+  Assert.AreEqual('', Silent, 'Attributes that do not notify exactly once');
+end;
+
+procedure THighlighterContractTests.FreshAttributesAreNotStored;
+const
+  StoredProps: array [0 .. 2] of string = ('Background', 'Foreground', 'Style');
+var
+  HLClass: TSynCustomHighlighterClass;
+  HL: TSynCustomHighlighter;
+  I: Integer;
+  Checked: Integer;
+  PropName: string;
+  Stored: string;
+begin
+  Checked := 0;
+  Stored := '';
+  for HLClass in GetPlaceableHighlighters do
+  begin
+    HL := HLClass.Create(nil);
+    try
+      for I := 0 to HL.AttrCount - 1 do
+        for PropName in StoredProps do
+        begin
+          Inc(Checked);
+          if IsStoredProp(HL.Attribute[I], PropName) then
+            Stored := Stored + Format(' %s.%s.%s', [HLClass.ClassName, HL.Attribute[I].Name, PropName]);
+        end;
+    finally
+      HL.Free;
+    end;
+  end;
+  Assert.IsTrue(Checked > 0, 'No attribute was checked');
+  Assert.AreEqual('', Stored, 'Constructor values that would be stored in a form');
 end;
 
 initialization

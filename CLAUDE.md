@@ -97,8 +97,10 @@ substitute for it.** `TestHighlighterContract` is data-driven over
 `GetPlaceableHighlighters`, so it asserts the scanning contract against all 84
 registered highlighters at once: `Next` advances or reaches end of line, `GetRange`
 round-trips through `SetRange`, and each highlighter scans its own `SampleSource`
-identically whether the range is restored per line or not. Run it for both
-platforms; it needs `D:\gllDUnitX\Source` on the unit path. **22 pass + 1 ignored (23) as of 2026-11-07** (the styled `OnSpecialLineColors` test needs an interactive station; 15/15 as of 2026-10-28) (12 as of 2026-09-23; 15 since `TestTextBuffer` pinned `MaxWidth` inside a DLL and after a failed measure)
+identically whether the range is restored per line or not. Since 2026-12-24 it also
+asserts that every attribute reports a change and stores nothing when fresh, so a
+constructor must call `SetAttributesOnChange` AFTER its last `AddAttribute`. Run it for both
+platforms; it needs `D:\gllDUnitX\Source` on the unit path. **27 pass + 1 ignored (28) as of 2026-12-24** (22 + 1 as of 2026-11-07) (the styled `OnSpecialLineColors` test needs an interactive station; 15/15 as of 2026-10-28) (12 as of 2026-09-23; 15 since `TestTextBuffer` pinned `MaxWidth` inside a DLL and after a failed measure)
 (7 until `TestWordNavigation` pinned Ctrl+Left / Ctrl+Right, which had no coverage at
 all when upstream changed their character rule).
 It found a real non-advancing `Next` in `TSynXMLSyn` on its first run — that class

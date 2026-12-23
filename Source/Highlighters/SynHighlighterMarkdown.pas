@@ -279,6 +279,7 @@ begin
 
   FTextAttri := TSynHighlighterAttributes.Create('Text', 'Text');
   AddAttribute(FTextAttri);
+  SetAttributesOnChange(DefHighlightChange);
 
   FBrackets := '<>()[]{}';
   FCaseSensitive := True;
