@@ -517,6 +517,24 @@ Printer1.Print;                        // or PrintRange( 1, 3 )
 
 ## 11. Practical notes
 
+### Text smoothing
+
+`FontQuality` chooses how the text and the line numbers are smoothed.  It works in the Object Inspector and at run
+time, and it overrides `Font.Quality` and `Gutter.Font.Quality`:
+
+| Value | Drawn as |
+|---|---|
+| `fqClearTypeNatural` (default) | ClearType, with natural letter widths |
+| `fqAntialiased` | plain greyscale, no coloured fringes: for high-resolution or rotated screens |
+| `fqNonAntialiased` | no smoothing |
+| any other value | ClearType |
+
+```pascal
+FEditor.FontQuality := fqAntialiased;
+```
+
+Each editor keeps its own setting.  Printing is not affected.
+
 - **Build both platforms, always.** `TSynNativeInt` is `NativeInt`, which *is* `Integer` on Win32, so
   a Win32-only build proves nothing. Eight of the twelve demos were broken on Win64 while all twelve
   built for Win32. Full explanation in `Help.md` §6.

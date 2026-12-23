@@ -1452,6 +1452,7 @@ type
     FIDW: IDWriteTextFormat;
     FCharExtra: NativeUInt;
     FUseGDINatural: Boolean;
+    FTextAntialiasMode: D2D1_TEXT_ANTIALIAS_MODE;
     FCharWidth: NativeUInt;
     FLineHeight: NativeUInt;
   public
@@ -1471,6 +1472,12 @@ type
     property LineHeight: NativeUInt read FLineHeight;
     property CharExtra: NativeUInt read FCharExtra;
     property UseGDINatural: Boolean read FUseGDINatural;
+    /// <summary>
+    ///   How text of this format is smoothed, from the quality of the font: fqAntialiased gives
+    ///   greyscale, fqNonAntialiased none, and every other quality ClearType. Set it on the render
+    ///   target before drawing; the target is shared by all editors.
+    /// </summary>
+    property TextAntialiasMode: D2D1_TEXT_ANTIALIAS_MODE read FTextAntialiasMode;
   end;
 
   TSynTypography = (typEmpty, typDefault, typNoLigatures);
@@ -2042,6 +2049,12 @@ var
   Baseline: Single;
 begin
   FUseGDINatural := AFont.Quality = TFontQuality.fqClearTypeNatural;
+  case AFont.Quality of
+    TFontQuality.fqAntialiased: FTextAntialiasMode := D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE;
+    TFontQuality.fqNonAntialiased: FTextAntialiasMode := D2D1_TEXT_ANTIALIAS_MODE_ALIASED;
+  else
+    FTextAntialiasMode := D2D1_TEXT_ANTIALIAS_MODE_CLEARTYPE;
+  end;
   if GetObject(AFont.Handle, SizeOf(TLogFont), @LogFont) = 0 then
     RaiseLastOSError;
   LogFont.lfWeight := ToInt32(GetCorrectFontWeight(AFont));

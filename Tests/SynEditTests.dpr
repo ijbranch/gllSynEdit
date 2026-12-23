@@ -101,6 +101,7 @@ uses
   TestAsmX86_64 in 'TestAsmX86_64.pas',
   TestMarkdownFence in 'TestMarkdownFence.pas',
   TestEditorColours in 'TestEditorColours.pas',
+  TestFontQuality in 'TestFontQuality.pas',
   TestHighlighterContract in 'TestHighlighterContract.pas',
   TestTextBuffer in 'TestTextBuffer.pas',
   TestWordNavigation in 'TestWordNavigation.pas';

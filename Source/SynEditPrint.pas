@@ -801,6 +801,8 @@ procedure TSynEditPrint.SetSynEdit(const Value: TCustomSynEdit);
 begin
   HighLighter := Value.Highlighter;
   Font := Value.Font;
+  // The editor's smoothing is a screen setting: it must not change the letter widths on paper
+  FFont.Quality := TFontQuality.fqClearTypeNatural;
   FTabWidth := Value.TabWidth;
   Lines := Value.Lines;
   fSelAvail := Value.SelAvail;

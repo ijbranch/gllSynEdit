@@ -932,6 +932,12 @@ type
     property TextMargin: Integer read FTextMargin;
     property UndoRedo: ISynEditUndo read fUndoRedo;
     property TextFormat: TSynTextFormat read FTextFormat;
+    /// <summary>
+    ///   How the text and the line numbers are smoothed: fqAntialiased draws plain greyscale and
+    ///   fqNonAntialiased no smoothing at all; every other value draws ClearType, and
+    ///   fqClearTypeNatural (the default) also uses its natural letter widths. It overrides
+    ///   Font.Quality and Gutter.Font.Quality. Printing is not affected.
+    /// </summary>
     property FontQuality: TFontQuality read fFontQuality write SetFontQuality;
     // CodeFolding properties
     property CodeFolding: TSynCodeFolding read fCodeFolding write fCodeFolding;
@@ -2426,6 +2432,7 @@ begin
 
   //Create the RenderTarget
   RT := TSynDWrite.RenderTarget;
+  RT.SetTextAntialiasMode(FTextFormat.TextAntialiasMode);
   RT.BindDC(Canvas.Handle, rcClip);
   RT.BeginDraw;
   RT.SetTransform(TD2DMatrix3X2F.Translation(-rcClip.Left, -rcClip.Top));
@@ -4059,8 +4066,29 @@ begin
 end;
 
 procedure TCustomSynEdit.SetFontQuality(AValue: TFontQuality);
+var
+  OldFontSize: Integer;
+  OldGutterFontSize: Integer;
 begin
+  if fFontQuality = AValue then
+    Exit;
+
+  // First: the change handlers of both fonts copy fFontQuality back into the font
+  fFontQuality := AValue;
+  // The handlers also record the size that ZoomReset returns to, which a zoomed editor must keep
+  OldFontSize := FOrigFontSize;
+  OldGutterFontSize := FOrigGutterFontSize;
   Font.Quality := AValue;
+  Gutter.Font.Quality := AValue;
+  FOrigFontSize := OldFontSize;
+  FOrigGutterFontSize := OldGutterFontSize;
+
+  // Letter widths can change while the wrap width stays the same, which DisplayChanged does not notice
+  if WordWrap then
+  begin
+    fWordWrapPlugin.Reset;
+    Invalidate;
+  end;
 end;
 
 procedure TCustomSynEdit.SetName(const Value: TComponentName);
@@ -8646,6 +8674,7 @@ begin
   Layout.SetFontStyle(FontStyle, 1, S.Length);
   RT := TSynDWrite.RenderTarget;
   RT.SetTransform(TD2DMatrix3X2F.Identity);
+  RT.SetTextAntialiasMode(FTextFormat.TextAntialiasMode);
   RT.BindDC(Canvas.Handle, ClipR);
   RT.BeginDraw;
   if BkgColor <> clNone then

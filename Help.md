@@ -377,10 +377,12 @@ directory — the latter was upstream's C++Builder install step and this fork em
 ## 9. Tests
 
 `Tests/SynEditTests.dproj` is a DUnitX console runner, built Debug for both platforms and run by
-`build.cmd tests`. **7/7 as of 2026-09-14.** A package build is a *compile* check and does not
+`build.cmd tests`. **37 tests as of 2026-12-24: 36 pass and one skips itself when no desktop is
+available.** A package build is a *compile* check and does not
 substitute for it.
 
-- `TestHighlighterContract` — the four contract tests of §3, data-driven over
+- `TestFontQuality` — `FontQuality` is kept, and the painted pixels show the smoothing it names.
+- `TestHighlighterContract` — the contract tests of §3, data-driven over
   `GetPlaceableHighlighters`. It found a real non-advancing `Next` in `TSynXMLSyn` on its first run.
 - `TestTextBuffer` — the `TSynEditStringList` defects fixed in this fork. All three are
   mutation-proved: reverting each fix independently turns exactly one test red. The two
