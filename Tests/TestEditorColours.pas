@@ -69,6 +69,8 @@ uses
   Vcl.Controls,
   Vcl.Forms,
   Vcl.Graphics,
+  // Registers the .vsf style engine: without it LoadFromFile refuses every style file
+  Vcl.Styles,
   Vcl.Themes,
   GllDUnitX.Station,
   SynEdit;

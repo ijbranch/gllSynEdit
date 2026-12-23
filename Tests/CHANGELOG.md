@@ -41,6 +41,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- (2026-12-24) **The styled-colours test could not load any style from a desktop** — `TestEditorColours.pas`.  `SpecialLineColors_SeededFromStyleWhenStyled` raised "Unable to load style" on Win32 and Win64 whenever it did run:  the suite linked `Vcl.Themes` but not `Vcl.Styles`, which registers the `.vsf` engine.  It went unnoticed because the test ignores itself under `test_run`.  `Vcl.Styles` is now linked; run from a desktop the suite passes 28 of 28.
 - (2026-10-18) **A crash outside the tests made the test runner exit 0, which reads as a green run.**  The outer `except` printed the exception and left the exit code alone; it now sets 2, as the other suites do. — `Tests\SynEditTests.dpr`
 - (2026-09-20) **Registered with the estate test runner - 7 tests nothing was running**
   - `Tests/SynEditTests.dpr`
