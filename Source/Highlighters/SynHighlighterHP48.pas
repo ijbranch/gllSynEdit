@@ -73,7 +73,11 @@ type
   end;
 
   PSpeedListObjects = ^TSpeedListObjects;
-  TSpeedListObjects = array[0..0] of TSpeedListObject;
+  /// <summary>
+  ///   A bucket of the keyword table, allocated to size by ReallocMem.  The bound
+  ///   is the largest possible, not [0..0], so indexing passes range checking.
+  /// </summary>
+  TSpeedListObjects = array[0..MaxInt div SizeOf(TSpeedListObject) - 1] of TSpeedListObject;
 
   TSpeedStringList = class
   private
@@ -597,8 +601,8 @@ end;
 function TSynHP48Syn.ParOpenProc: TtkTokenKind;
 begin
   if fRange = rsRpl then
-    if ((Run = 1) and ((Length(fLineStr) = 1) or (fLineStr[Run + 1] <= ' '))) or
-      ((fLineStr[Run - 1] <= ' ') and ((Length(fLineStr) = Run) or (fLineStr[Run + 1] <= ' '))) then begin
+    if ((Run = 1) or (fLineStr[Run - 1] <= ' ')) and
+      ((Length(fLineStr) = Run) or (fLineStr[Run + 1] <= ' ')) then begin
       Inc(Run);
       Result := tkRplComment;
       fRange := rsComRpl;

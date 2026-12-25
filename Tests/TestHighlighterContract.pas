@@ -95,14 +95,15 @@ uses
 
 const
   /// Probe lines. Every one of these has broken at least one highlighter.
-  ProbeLines: array [0 .. 19] of string = (
+  ProbeLines: array [0 .. 21] of string = (
     '',                       ' ',                       #9,
     '!',                      '!imp',                    '@',
     '<',                      '"',                       '''',
     '''''''',                 '#',                       '$',
     '\',                      'q',                       '%=',
     'a' + #$00DF + 'b',       '/*',                      '*/',
-    '[',                      '`'
+    '[',                      '`',                       '=_z9',
+    '(a'
   );
 
   /// Far above any legitimate token count for a line of this length.

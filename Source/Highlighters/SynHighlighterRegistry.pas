@@ -318,7 +318,7 @@ var
   I: TSynNativeInt;
   AllHex: Boolean;
 begin
-  while CharInSet(FLine[Run], ['0'..'9', 'a'..'z', 'A'..'Z']) do
+  while CharInSet(FLine[Run], ['0'..'9', 'a'..'z', 'A'..'Z', '_']) do
     Inc(Run);
   SetString(S, FLine + FTokenPos, Run - FTokenPos);
   if SameText(S, 'dword') or SameText(S, 'hex') then
